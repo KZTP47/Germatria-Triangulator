@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Gematria & Kurdish Matrix</title>
+    <style>
+        :root {
+            --bg-color: #0f1115;
+            --text-main: #d4af37; /* Metallic Gold */
+            --text-muted: #888c96;
+            --card-bg: #1a1d24;
+            --border-color: #332d1c;
+            --accent: #ff4500;
+            --Kurdish-accent: #4a90e2;
+            --morph-accent: #27ae60;
+            --native-accent: #9b59b6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .panel {
+            background-color: rgba(26, 29, 36, 0.6);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border-radius: 4px;
+        }
+
+        .panel-title {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+
+        /* Checkbox Styles */
+        .checkbox-group {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.1rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: color 0.2s;
+        }
+
+        .checkbox-label:hover, .checkbox-label.active {
+            color: var(--text-main);
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--text-main);
+            cursor: pointer;
+        }
+
+        /* Input and Button Styles */
+        .input-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        input[type="text"] {
+            background-color: var(--bg-color);
+            border: 1px solid var(--text-muted);
+            color: #fff;
+            padding: 0.8rem 1rem;
+            font-size: 1.1rem;
+            width: 300px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--text-main);
+        }
+
+        button {
+            background-color: transparent;
+            color: var(--text-main);
+            border: 2px solid var(--text-main);
+            padding: 0.8rem 1.5rem;
+            font-size: 1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            background-color: var(--text-main);
+            color: var(--bg-color);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+        }
+
+        button:disabled {
+            border-color: var(--text-muted);
+            color: var(--text-muted);
+            cursor: not-allowed;
+            background-color: transparent;
+            box-shadow: none;
+        }
+
+        button.secondary {
+            border-color: var(--text-muted);
+            color: var(--text-muted);
+        }
+        
+        button.secondary:hover {
+            border-color: #fff;
+            color: #000;
+            background-color: #fff;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
+        }
+
+        button.morph {
+            border-color: var(--morph-accent);
+            color: var(--morph-accent);
+        }
+
+        button.morph:hover {
+            background-color: var(--morph-accent);
+            color: #fff;
+            box-shadow: 0 0 15px rgba(39, 174, 96, 0.4);
+        }
+
+        button.native {
+            border-color: var(--native-accent);
+            color: var(--native-accent);
+        }
+
+        button.native:hover {
+            background-color: var(--native-accent);
+            color: #fff;
+            box-shadow: 0 0 15px rgba(155, 89, 182, 0.4);
+        }
+
+        #results {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .status {
+            text-align: center;
+            font-size: 1.2rem;
+            color: var(--accent);
+            animation: pulse 1.5s infinite;
+        }
+
+        .status-static {
+            text-align: center;
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        /* Card Styles */
+        .match-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            border-radius: 4px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            transition: transform 0.2s ease;
+        }
+
+        .match-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--text-main);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding-bottom: 1rem;
+        }
+
+        .match-name {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ffffff;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .distance-badge {
+            font-size: 0.9rem;
+            background-color: rgba(39, 174, 96, 0.2);
+            color: var(--morph-accent);
+            padding: 0.3rem 0.6rem;
+            border-radius: 3px;
+            border: 1px solid var(--morph-accent);
+            letter-spacing: 1px;
+        }
+
+        .base-val {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .metric {
+            background: rgba(0,0,0,0.3);
+            padding: 1rem;
+            text-align: center;
+            border: 1px solid #2a2a2a;
+            border-radius: 2px;
+        }
+
+        .metric.highlight {
+            border-color: var(--accent);
+            background: rgba(255, 69, 0, 0.05);
+        }
+
+        .metric-label {
+            display: block;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-value {
+            font-size: 1.5rem;
+            color: var(--text-main);
+            font-weight: bold;
+        }
+        
+        .metric-value.hit {
+            color: var(--accent);
+            text-shadow: 0 0 10px rgba(255, 69, 0, 0.4);
+        }
+
+        .Kurdish-panel {
+            background: rgba(74, 144, 226, 0.05);
+            border: 1px solid rgba(74, 144, 226, 0.3);
+            padding: 0.8rem;
+            text-align: center;
+            border-radius: 2px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .Kurdish-label {
+            color: var(--Kurdish-accent);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .Kurdish-value {
+            color: #fff;
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+        }
+        
+        .Kurdish-text {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            font-style: italic;
+        }
+
+        /* Native Breakdown Styles */
+        .native-breakdown-panel {
+            background: rgba(155, 89, 182, 0.05);
+            border: 1px solid rgba(155, 89, 182, 0.3);
+            padding: 1.5rem;
+            text-align: center;
+            border-radius: 2px;
+            margin-top: 1rem;
+        }
+        
+        .native-equation {
+            font-size: 1.6rem;
+            color: #fff;
+            letter-spacing: 2px;
+            word-wrap: break-word;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .native-equation span.char-val {
+            color: var(--text-muted);
+            font-size: 1rem;
+            vertical-align: sub;
+        }
+
+        .native-total {
+            font-size: 2rem;
+            color: var(--native-accent);
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(155, 89, 182, 0.3);
+            border-top: 1px dashed rgba(155, 89, 182, 0.3);
+            padding-top: 1rem;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Gematria Triangulation Matrix</h1>
+            <p class="subtitle">Cross-referencing Sumerian, Hebrew, Greek, and Ancient Kurdish (Base-60) values.</p>
+        </header>
+
+        <div class="panel">
+            <div class="panel-title">1. Set Matrix Target Constraints (Target: 666)</div>
+            <div class="checkbox-group">
+                <label class="checkbox-label active">
+                    <input type="checkbox" id="chkSumerian" checked onchange="updateLabelColors()"> Sumerian (Eng×6)
+                </label>
+                <label class="checkbox-label active">
+                    <input type="checkbox" id="chkHebrew" checked onchange="updateLabelColors()"> Hebrew (Standard)
+                </label>
+                <label class="checkbox-label active">
+                    <input type="checkbox" id="chkGreek" checked onchange="updateLabelColors()"> Greek (Isopsephy)
+                </label>
+            </div>
+            <div class="input-group">
+                <button id="generateBtn" onclick="runGenerator()">Generate Biblical Matches</button>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-title">2. English Transliteration & Morphing</div>
+            <div class="input-group">
+                <input type="text" id="manualName" placeholder="Enter an English name..." onkeypress="handleEnter(event, 'testBtn')">
+                <button class="secondary" id="testBtn" onclick="testManualName()">Analyze</button>
+                <button class="morph" id="morphBtn" onclick="morphManualName()">Morph to 666</button>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-title">3. Native Script Calculator</div>
+            <div class="input-group">
+                <input type="text" id="nativeName" placeholder="e.g. דוד, Δαβίδ, کارۆخ" onkeypress="handleEnter(event, 'nativeBtn')" style="width: 400px; font-family: sans-serif;">
+                <button class="native" id="nativeBtn" onclick="calculateNativeScript()">Analyze Native Text</button>
+            </div>
+        </div>
+
+        <div id="results">
+            <p class="status-static">Awaiting input...</p>
+        </div>
+    </div>
+
+    <script>
+        function updateLabelColors() {
+            document.querySelectorAll('.checkbox-label').forEach(label => {
+                const checkbox = label.querySelector('input');
+                if (checkbox.checked) {
+                    label.classList.add('active');
+                } else {
+                    label.classList.remove('active');
+                }
+            });
+        }
+
+        // Standard English Transliteration Map
+        const gematriaMap = {
+            'A': [1, 1, 1], 'B': [2, 2, 2], 'C': [3, 20, 20], 'D': [4, 4, 4], 
+            'E': [5, 5, 5], 'F': [6, 80, 80], 'G': [7, 3, 3], 'H': [8, 8, 8], 
+            'I': [9, 10, 10], 'J': [10, 10, 10], 'K': [11, 20, 20], 'L': [12, 30, 30], 
+            'M': [13, 40, 40], 'N': [14, 50, 50], 'O': [15, 70, 70], 'P': [16, 80, 80], 
+            'Q': [17, 100, 90], 'R': [18, 200, 100], 'S': [19, 300, 200], 'T': [20, 9, 300], 
+            'U': [21, 6, 400], 'V': [22, 6, 6], 'W': [23, 6, 800], 'X': [24, 60, 60], 
+            'Y': [25, 10, 400], 'Z': [26, 7, 7]
+        };
+
+        // Massive Native Alphabet Dictionary (Hebrew, Greek, Arabic/Kurdish Abjad, English)
+        const nativeAlphabetMap = {
+            // Hebrew (Standard Mispar)
+            'א': 1, 'ב': 2, 'ג': 3, 'ד': 4, 'ה': 5, 'ו': 6, 'ז': 7, 'ח': 8, 'ט': 9, 'י': 10,
+            'כ': 20, 'ך': 20, 'ל': 30, 'מ': 40, 'ם': 40, 'נ': 50, 'ן': 50, 'ס': 60, 'ע': 70, 
+            'פ': 80, 'ף': 80, 'צ': 90, 'ץ': 90, 'ק': 100, 'ר': 200, 'ש': 300, 'ת': 400,
+
+            // Greek (Isopsephy) - Upper & Lowercase & Accented
+            'Α': 1, 'α': 1, 'ά': 1, 'Β': 2, 'β': 2, 'Γ': 3, 'γ': 3, 'Δ': 4, 'δ': 4, 'Ε': 5, 'ε': 5, 'έ': 5, 
+            'Ζ': 7, 'ζ': 7, 'Η': 8, 'η': 8, 'ή': 8, 'Θ': 9, 'θ': 9, 'Ι': 10, 'ι': 10, 'ί': 10, 'Κ': 20, 'κ': 20, 
+            'Λ': 30, 'λ': 30, 'Μ': 40, 'μ': 40, 'Ν': 50, 'ν': 50, 'Ξ': 60, 'ξ': 60, 'Ο': 70, 'ο': 70, 'ό': 70, 
+            'Π': 80, 'π': 80, 'Ρ': 100, 'ρ': 100, 'Σ': 200, 'σ': 200, 'ς': 200, 'Τ': 300, 'τ': 300, 
+            'Υ': 400, 'υ': 400, 'ύ': 400, 'Φ': 500, 'φ': 500, 'Χ': 600, 'χ': 600, 'Ψ': 700, 'ψ': 700, 
+            'Ω': 800, 'ω': 800, 'ώ': 800,
+
+            // Arabic / Kurdish (Abjad System including Sorani specific mappings)
+            'ا': 1, 'أ': 1, 'إ': 1, 'آ': 1, 'ب': 2, 'پ': 2, 'ج': 3, 'چ': 3, 'د': 4, 'ه': 5, 'ة': 5, 'ە': 5, 
+            'و': 6, 'ۆ': 6, 'ؤ': 6, 'ز': 7, 'ژ': 7, 'ح': 8, 'ط': 9, 'ي': 10, 'ی': 10, 'ێ': 10, 'ئ': 10, 
+            'ك': 20, 'ک': 20, 'گ': 20, 'ل': 30, 'ڵ': 30, 'م': 40, 'ن': 50, 'س': 60, 'ع': 70, 'ف': 80, 'ڤ': 80, 
+            'ص': 90, 'ق': 100, 'ر': 200, 'ڕ': 200, 'ش': 300, 'ت': 400, 'ث': 500, 'خ': 600, 'ذ': 700, 'ض': 800, 
+            'ظ': 900, 'غ': 1000,
+
+            // English (Standard Ordinal)
+            'a': 1, 'b': 2, 'c': 3, 'd': 4, 'e': 5, 'f': 6, 'g': 7, 'h': 8, 'i': 9, 'j': 10, 
+            'k': 11, 'l': 12, 'm': 13, 'n': 14, 'o': 15, 'p': 16, 'q': 17, 'r': 18, 's': 19, 
+            't': 20, 'u': 21, 'v': 22, 'w': 23, 'x': 24, 'y': 25, 'z': 26,
+            'A': 1, 'B': 2, 'C': 3, 'D': 4, 'E': 5, 'F': 6, 'G': 7, 'H': 8, 'I': 9, 'J': 10, 
+            'K': 11, 'L': 12, 'M': 13, 'N': 14, 'O': 15, 'P': 16, 'Q': 17, 'R': 18, 'S': 19, 
+            'T': 20, 'U': 21, 'V': 22, 'W': 23, 'X': 24, 'Y': 25, 'Z': 26
+        };
+
+        const morphMap = {
+            'A': ['E', 'I', 'O', 'U', 'Y', 'AA', ''], 'B': ['V', 'P', 'BB'], 'C': ['K', 'S', 'Q', 'CC'],
+            'D': ['T', 'DD'], 'E': ['A', 'I', 'O', 'U', 'Y', 'EE', ''], 'F': ['PH', 'P', 'V', 'FF'],
+            'G': ['J', 'GG'], 'H': [''], 'I': ['A', 'E', 'O', 'U', 'Y', 'II', ''], 'J': ['G', 'Y'],
+            'K': ['C', 'Q', 'CK', 'KK'], 'L': ['LL'], 'M': ['MM', 'N'], 'N': ['NN', 'M'],
+            'O': ['A', 'E', 'I', 'U', 'Y', 'OO', ''], 'P': ['F', 'PP', 'B'], 'Q': ['K', 'C'],
+            'R': ['RR'], 'S': ['Z', 'C', 'SS'], 'T': ['D', 'TH', 'TT'], 'U': ['A', 'E', 'I', 'O', 'V', 'W', 'Y', 'UU', ''],
+            'V': ['W', 'F', 'U', 'B'], 'W': ['V', 'U'], 'X': ['KS', 'Z'], 'Y': ['I', 'E', 'A', 'YY', ''],
+            'Z': ['S', 'ZZ']
+        };
+
+        const firstNameRoots = [
+            "SETH", "DAN", "GAD", "ASHER", "LEVI", "ZION", "CAIN", "ENOCH", 
+            "JARED", "OMAR", "AMOS", "EZRA", "JUDE", "LUKE", "MARK", "JOHN"
+        ];
+        const lastNamePrefixes = ["BAR", "BEN", "MAC", "EL", "AL", "DE", ""];
+        const lastNameRoots = ["QEDAR", "GOG", "MAGOG", "EDOM", "MOAB", "CANA", "ASSUR", "BABEL", "TYRE", "ARAM", "ZOBAR"];
+        const lastNameSuffixes = ["ON", "IAH", "EL", "US", "OS", "AS", "AR", "ER", ""];
+
+        function toBase60(number) {
+            if (number === 0) return [0];
+            let places = [];
+            let curr = number;
+            while (curr > 0) {
+                places.push(curr % 60);
+                curr = Math.floor(curr / 60);
+            }
+            return places.reverse(); 
+        }
+
+        function getBase60Text(base60Array) {
+            let terms = [];
+            let placeValues = [];
+            for (let i = base60Array.length - 1; i >= 0; i--) {
+                placeValues.push(Math.pow(60, i));
+            }
+            
+            for (let i = 0; i < base60Array.length; i++) {
+                let val = base60Array[i];
+                let place = placeValues[i];
+                
+                if (val > 0) {
+                    if (place === 60) terms.push(`${val} Sixties`);
+                    else if (place === 1) terms.push(`${val} Ones`);
+                    else if (place === 3600) terms.push(`${val} Šar (3600s)`);
+                    else terms.push(`${val} × ${place}`);
+                }
+            }
+            return terms.length > 0 ? terms.join(" + ") : "Zero";
+        }
+
+        function calculateValues(nameString) {
+            let cleanName = nameString.replace(/\s+/g, "").toUpperCase();
+            let engTotal = 0, hebTotal = 0, grkTotal = 0;
+            
+            for (let i = 0; i < cleanName.length; i++) {
+                let char = cleanName[i];
+                if (gematriaMap[char]) {
+                    engTotal += gematriaMap[char][0];
+                    hebTotal += gematriaMap[char][1];
+                    grkTotal += gematriaMap[char][2];
+                }
+            }
+            
+            let sumerianTotal = engTotal * 6;
+            let b60Array = toBase60(sumerianTotal); 
+            
+            return {
+                sumerian: sumerianTotal,
+                hebrew: hebTotal,
+                greek: grkTotal,
+                ordinal: engTotal,
+                base60Arr: b60Array,
+                base60Text: getBase60Text(b60Array)
+            };
+        }
+
+        // New Native Script Calculation Function
+        function calculateNativeScript() {
+            const inputVal = document.getElementById('nativeName').value.trim();
+            if (!inputVal) return;
+
+            const resultsDiv = document.getElementById('results');
+            
+            // Remove typical Arabic/Hebrew diacritics (tashkeel/niqqud) that hold no numerical value
+            let cleanInput = inputVal.replace(/[\u0591-\u05C7\u064B-\u065F]/g, '');
+            
+            let totalValue = 0;
+            let breakdownArray = [];
+
+            for (let i = 0; i < cleanInput.length; i++) {
+                let char = cleanInput[i];
+                if (char === ' ') continue;
+
+                let val = nativeAlphabetMap[char];
+                if (val !== undefined) {
+                    totalValue += val;
+                    breakdownArray.push(`${char}<span class="char-val">(${val})</span>`);
+                } else {
+                    breakdownArray.push(`${char}<span class="char-val">(0)</span>`);
+                }
+            }
+
+            let b60Array = toBase60(totalValue);
+            let b60Text = getBase60Text(b60Array);
+
+            const hitColor = totalValue === 666 ? 'var(--accent)' : 'var(--native-accent)';
+            const hitGlow = totalValue === 666 ? `0 0 15px rgba(255, 69, 0, 0.6)` : `0 0 10px rgba(155, 89, 182, 0.3)`;
+
+            let cardHTML = `
+                <p class="status-static" style="color: #fff;">Native Character Analysis</p>
+                <div class="match-card" style="border-color: ${hitColor};">
+                    <div class="card-header">
+                        <div class="match-name" style="font-family: sans-serif;">${inputVal}</div>
+                    </div>
+                    
+                    <div class="native-breakdown-panel">
+                        <div class="native-equation">
+                            ${breakdownArray.join(' + ')}
+                        </div>
+                        <div class="native-total" style="color: ${hitColor}; text-shadow: ${hitGlow};">
+                            = ${totalValue}
+                        </div>
+                    </div>
+
+                    <div class="Kurdish-panel" style="margin-top: 1rem;">
+                        <span class="Kurdish-label">Kurdish Base-60 Translation:</span>
+                        <span class="Kurdish-value">[ ${b60Array.join(" , ")} ]</span>
+                        <span class="Kurdish-text">${b60Text}</span>
+                    </div>
+                </div>
+            `;
+            
+            resultsDiv.innerHTML = cardHTML;
+        }
+
+        function getDistanceScore(values, reqSum, reqHeb, reqGrk) {
+            let dist = 0;
+            if (reqSum) dist += Math.abs(values.sumerian - 666);
+            if (reqHeb) dist += Math.abs(values.hebrew - 666);
+            if (reqGrk) dist += Math.abs(values.greek - 666);
+            return dist;
+        }
+
+        function handleEnter(e, targetBtnId) {
+            if (e.key === 'Enter') {
+                document.getElementById(targetBtnId).click();
+            }
+        }
+
+        function testManualName() {
+            const inputVal = document.getElementById('manualName').value;
+            if (!inputVal.trim()) return;
+
+            const resultsDiv = document.getElementById('results');
+            const values = calculateValues(inputVal);
+            
+            resultsDiv.innerHTML = `<p class="status-static" style="color: #fff;">English Transliteration Results</p>`;
+            renderCard(inputVal.toUpperCase(), values, resultsDiv, false);
+        }
+
+        function morphManualName() {
+            const inputVal = document.getElementById('manualName').value.trim();
+            if (!inputVal) return;
+
+            const reqSumerian = document.getElementById('chkSumerian').checked;
+            const reqHebrew = document.getElementById('chkHebrew').checked;
+            const reqGreek = document.getElementById('chkGreek').checked;
+
+            if (!reqSumerian && !reqHebrew && !reqGreek) {
+                alert("Please select at least one system to target 666.");
+                return;
+            }
+
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<p class="status">Running Phonetic Variations & Scoring Distances...</p>';
+
+            setTimeout(() => {
+                let variations = new Set();
+                let chars = inputVal.toUpperCase().split('');
+
+                function mutate(charArray, index, depth) {
+                    if (depth > 2) return;
+                    for (let i = index; i < charArray.length; i++) {
+                        let char = charArray[i];
+                        if (char === ' ') continue;
+
+                        let subs = morphMap[char] || [];
+                        for (let sub of subs) {
+                            let newArr = [...charArray];
+                            newArr.splice(i, 1, sub);
+                            let newName = newArr.join('');
+                            variations.add(newName);
+
+                            if (depth < 2) {
+                                mutate(newArr, i + 1, depth + 1); 
+                            }
+                        }
+                    }
+                }
+
+                variations.add(inputVal.toUpperCase());
+                mutate(chars, 0, 1);
+
+                let scoredResults = [];
+                variations.forEach(name => {
+                    let cleanName = name.replace(/\s{2,}/g, ' ').trim();
+                    if(cleanName.length < 2) return; 
+
+                    let values = calculateValues(cleanName);
+                    let score = getDistanceScore(values, reqSumerian, reqHebrew, reqGreek); 
+                    scoredResults.push({ name: cleanName, values: values, distance: score });
+                });
+
+                scoredResults.sort((a, b) => a.distance - b.distance);
+                
+                let finalResults = [];
+                let seenNames = new Set();
+                for (let res of scoredResults) {
+                    if (!seenNames.has(res.name)) {
+                        seenNames.add(res.name);
+                        finalResults.push(res);
+                        if (finalResults.length >= 5) break;
+                    }
+                }
+
+                const bestScore = finalResults[0].distance;
+                if (bestScore === 0) {
+                    resultsDiv.innerHTML = `<p class="status-static" style="color: var(--morph-accent);"><strong>Perfect Match Found!</strong></p>`;
+                } else {
+                    resultsDiv.innerHTML = `<p class="status-static" style="color: #fff;">Closest Phonetic Approximations to 666.<br><span style="font-size: 0.9em; color: var(--text-muted)">Scanned ${variations.size.toLocaleString()} logical mutations.</span></p>`;
+                }
+
+                finalResults.forEach(res => {
+                    renderCard(res.name, res.values, resultsDiv, true, res.distance);
+                });
+
+            }, 400);
+        }
+
+        function runGenerator() {
+            const btn = document.getElementById('generateBtn');
+            const resultsDiv = document.getElementById('results');
+            
+            const reqSumerian = document.getElementById('chkSumerian').checked;
+            const reqHebrew = document.getElementById('chkHebrew').checked;
+            const reqGreek = document.getElementById('chkGreek').checked;
+
+            if (!reqSumerian && !reqHebrew && !reqGreek) {
+                alert("Please select at least one system to triangulate.");
+                return;
+            }
+            
+            btn.disabled = true;
+            btn.innerText = "Processing Matrix...";
+            resultsDiv.innerHTML = '<p class="status">Triangulating permutations against constraints...</p>';
+
+            setTimeout(() => {
+                let matches = [];
+                let tested = 0;
+
+                for (let i = 0; i < firstNameRoots.length; i++) {
+                    for (let j = 0; j < lastNamePrefixes.length; j++) {
+                        for (let k = 0; k < lastNameRoots.length; k++) {
+                            for (let l = 0; l < lastNameSuffixes.length; l++) {
+                                tested++;
+                                let fullName = `${firstNameRoots[i]} ${lastNamePrefixes[j]}${lastNameRoots[k]}${lastNameSuffixes[l]}`.trim();
+                                let v = calculateValues(fullName);
+                                
+                                let passSumerian = reqSumerian ? (v.sumerian === 666) : true;
+                                let passHebrew = reqHebrew ? (v.hebrew === 666) : true;
+                                let passGreek = reqGreek ? (v.greek === 666) : true;
+
+                                if (passSumerian && passHebrew && passGreek) {
+                                    matches.push({ name: fullName, ...v });
+                                }
+                            }
+                        }
+                    }
+                }
+
+                resultsDiv.innerHTML = `
+                    <p class="status-static" style="color: var(--text-main);">
+                        Triangulation complete. Tested ${tested.toLocaleString()} permutations.<br>
+                        Found <strong>${matches.length}</strong> mathematical synchronizations.
+                    </p>
+                `;
+
+                if (matches.length === 0) {
+                    resultsDiv.innerHTML += `<p class="status-static">No matches found for those specific constraints. Try unchecking one system to widen the net.</p>`;
+                } else {
+                    matches.forEach(match => renderCard(match.name, match, resultsDiv, false));
+                }
+                
+                btn.disabled = false;
+                btn.innerText = "Generate Biblical Matches";
+
+            }, 500);
+        }
+
+        function renderCard(name, data, container, showDistance = false, distance = 0) {
+            const sumClass = data.sumerian === 666 ? 'hit' : '';
+            const hebClass = data.hebrew === 666 ? 'hit' : '';
+            const grkClass = data.greek === 666 ? 'hit' : '';
+            
+            const sumBox = data.sumerian === 666 ? 'highlight' : '';
+            const hebBox = data.hebrew === 666 ? 'highlight' : '';
+            const grkBox = data.greek === 666 ? 'highlight' : '';
+
+            let distanceBadge = '';
+            if (showDistance) {
+                if (distance === 0) {
+                    distanceBadge = `<span class="distance-badge" style="border-color: var(--accent); color: var(--accent); background: rgba(255, 69, 0, 0.1);">DISTANCE: PERFECT HIT</span>`;
+                } else {
+                    distanceBadge = `<span class="distance-badge">Δ DISTANCE: ${distance}</span>`;
+                }
+            }
+
+            let cardHTML = `
+                <div class="match-card">
+                    <div class="card-header">
+                        <div class="match-name">
+                            ${name}
+                            ${distanceBadge}
+                        </div>
+                        <div class="base-val">Base English Ordinal: <strong>${data.ordinal}</strong></div>
+                    </div>
+                    
+                    <div class="metrics-grid">
+                        <div class="metric ${sumBox}">
+                            <span class="metric-label">Sumerian (Eng×6)</span>
+                            <span class="metric-value ${sumClass}">${data.sumerian}</span>
+                        </div>
+                        <div class="metric ${hebBox}">
+                            <span class="metric-label">Hebrew (Mispar)</span>
+                            <span class="metric-value ${hebClass}">${data.hebrew}</span>
+                        </div>
+                        <div class="metric ${grkBox}">
+                            <span class="metric-label">Greek (Isopsephy)</span>
+                            <span class="metric-value ${grkClass}">${data.greek}</span>
+                        </div>
+                    </div>
+
+                    <div class="Kurdish-panel">
+                        <span class="Kurdish-label">Kurdish Base-60 Breakdown:</span>
+                        <span class="Kurdish-value">[ ${data.base60Arr.join(" , ")} ]</span>
+                        <span class="Kurdish-text">${data.base60Text}</span>
+                    </div>
+                </div>
+            `;
+            container.innerHTML += cardHTML;
+        }
+    </script>
+</body>
+</html>
